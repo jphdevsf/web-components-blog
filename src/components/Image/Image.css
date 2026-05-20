@@ -1,7 +1,7 @@
 @scope (x-image) {
   :scope {
     position: relative;
-    display: block;
+    /* display: block; */
     grid-column: 1 / -1;
   }
 

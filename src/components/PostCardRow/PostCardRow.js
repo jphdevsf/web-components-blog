@@ -1,37 +1,39 @@
 import "./PostCardRow.css"
-
+import { tagName } from "../../lib/utils"
+import { PostCard } from "../PostCard/PostCard"
 export class PostCardRow extends HTMLElement {
   static tagName = "x-post-card-row"
   constructor() {
     super()
-    this.dataVal = []
-  }
-  set data(value) {
-    this.dataVal = value
-    this.render()
+    this.postData = null
   }
 
-  connectedCallback() {}
+  set data(value) {
+    this.postData = value
+    if (this.isConnected) {
+      this.render()
+    }
+  }
+
+  get data() {
+    return this.postData
+  }
+
+  connectedCallback() {
+    if (this.postData.length) {
+      this.render()
+    }
+  }
 
   render() {
-    this.innerHTML = `
-        <x-row>
-        ${this.dataVal
-          .map(p => {
-            return `
-                    <x-column>
-                        <a class="card" href="/post/${p.slug}">
-                        <x-image alt="${p.primaryImageAlt}" src="${p.primaryImage}" size="card"></x-image>
-                        <span>
-                            <h2>${p.title}</h2>
-                            <p>${p.excerpt}</p>
-                        </span>
-                        </a>
-                    </x-column>
-                    `
-          })
-          .join("")}
-        </x-row>
-    `
+    this.innerHTML = `<x-row></x-row>`
+    const row = this.querySelector(`[data-component-name="x-row"]`)
+    this.postData.forEach(cardData => {
+      const col = document.createElement("x-column")
+      const card = document.createElement(tagName(PostCard))
+      card.data = cardData
+      col.appendChild(card)
+      row.appendChild(col)
+    })
   }
 }
